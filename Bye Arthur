@@ -1,0 +1,186 @@
+--[[
+    Syntax 👨‍💻 — Professional Edition
+    Powered by Banana V8 Premium 🍌
+    By: Arthur
+]]
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Syntax 👨‍💻",
+   LoadingTitle = "Syntax Engine Loading...",
+   LoadingSubtitle = "by Arthur",
+   ConfigurationSaving = { Enabled = false },
+   Discord = { Enabled = false },
+   KeySystem = false -- Removido Key System
+})
+
+-- Variáveis Globais (Core)
+_G.GodMode = true
+_G.Noclip = false
+_G.Invis = false
+_G.FlySpeed = 100
+_G.WalkSpeed = 16
+_G.InfJump = true
+
+local player = game.Players.LocalPlayer
+local camera = workspace.CurrentCamera
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+
+-- Marcador de posição para Invisibilidade
+local Marker = Instance.new("Highlight")
+Marker.FillColor = Color3.fromRGB(255, 255, 0)
+Marker.OutlineColor = Color3.fromRGB(255, 255, 255)
+Marker.FillTransparency = 0.5
+
+--- PÁGINAS ---
+
+local MainTab = Window:CreateTab("Principal ⚙️", 4483362458)
+local PlayerTab = Window:CreateTab("Jogadores 👥", 4483362458)
+local MiscTab = Window:CreateTab("Config 📂", 4483362458)
+
+--- PÁGINA PRINCIPAL (MOVIMENTAÇÃO E GOD) ---
+
+MainTab:CreateSection("🛡️ Syntax Protection")
+
+MainTab:CreateToggle({
+   Name = "Noclip (Atravessar)",
+   CurrentValue = false,
+   Callback = function(Value) _G.Noclip = Value end,
+})
+
+MainTab:CreateToggle({
+   Name = "Invisível (Com Marcador)",
+   CurrentValue = false,
+   Callback = function(Value)
+      _G.Invis = Value
+      if player.Character then
+         for _, v in pairs(player.Character:GetDescendants()) do
+            if v:IsA("BasePart") or v:IsA("Decal") then v.Transparency = Value and 1 or 0 end
+         end
+         Marker.Parent = Value and player.Character or nil
+      end
+   end,
+})
+
+MainTab:CreateSection("🚀 Fly & Speed (Neon Yellow)")
+
+MainTab:CreateToggle({
+   Name = "Fly 360° (Analógico + Olhar)",
+   CurrentValue = false,
+   Callback = function(Value)
+      _G.Flying = Value
+      if Value then
+         local bv = Instance.new("BodyVelocity", player.Character.HumanoidRootPart)
+         bv.MaxForce = Vector3.new(1e9, 1e9, 1e9)
+         local bg = Instance.new("BodyGyro", player.Character.HumanoidRootPart)
+         bg.MaxTorque = Vector3.new(1e9, 1e9, 1e9)
+         task.spawn(function()
+            while _G.Flying do
+               local md = player.Character.Humanoid.MoveDirection
+               bv.Velocity = (md.Magnitude > 0) and camera.CFrame:VectorToWorldSpace(camera.CFrame:VectorToObjectSpace(md)) * _G.FlySpeed or Vector3.new(0, 0.1, 0)
+               bg.CFrame = camera.CFrame
+               RunService.RenderStepped:Wait()
+            end
+            bv:Destroy(); bg:Destroy()
+         end)
+      end
+   end,
+})
+
+MainTab:CreateInput({
+   Name = "Velocidade Livre",
+   PlaceholderText = "Digite ex: 500",
+   Callback = function(Text) _G.WalkSpeed = tonumber(Text) or 16 end,
+})
+
+MainTab:CreateButton({
+   Name = "APLICAR VELOCIDADE",
+   Callback = function()
+      if player.Character then player.Character.Humanoid.WalkSpeed = _G.WalkSpeed end
+   end,
+})
+
+--- PÁGINA JOGADORES (TP E ESP) ---
+
+PlayerTab:CreateButton({
+   Name = "❌ PARAR ESP / SPECTATE",
+   Callback = function() camera.CameraSubject = player.Character.Humanoid end,
+})
+
+local function RefreshPlayers()
+   for _, p in pairs(game.Players:GetPlayers()) do
+      if p ~= player then
+         PlayerTab:CreateSection("Alvo: " .. p.DisplayName)
+         
+         PlayerTab:CreateButton({
+            Name = "Teleportar para " .. p.Name,
+            Callback = function() player.Character.HumanoidRootPart.CFrame = p.Character.HumanoidRootPart.CFrame end,
+         })
+
+         PlayerTab:CreateButton({
+            Name = "Espectar / Parar ESP",
+            Callback = function()
+               if camera.CameraSubject == p.Character.Humanoid then
+                  camera.CameraSubject = player.Character.Humanoid
+               else
+                  camera.CameraSubject = p.Character.Humanoid
+               end
+            end,
+         })
+      end
+   end
+end
+RefreshPlayers()
+
+--- CONFIGURAÇÕES ---
+
+MiscTab:CreateButton({
+   Name = "Discord (Copy Link)",
+   Callback = function()
+      setclipboard("https://discord.gg/8Bwfmftrq")
+      Rayfield:Notify({Title = "Syntax", Content = "Convite copiado!", Duration = 3})
+   end,
+})
+
+MiscTab:CreateButton({
+   Name = "Reiniciar Script",
+   Callback = function()
+      Rayfield:Destroy()
+      task.wait(0.5)
+      loadstring(game:HttpGet("https://raw.githubusercontent.com/SeuLink/Syntax.lua"))() 
+   end,
+})
+
+MiscTab:CreateLabel("banana V8 Premium 🍌")
+MiscTab:CreateLabel("by Arthur")
+
+--- CORE ENGINE (GOD MODE VIA STEPPED) ---
+
+RunService.Stepped:Connect(function()
+    -- Vida Infinita Imbatível
+    if _G.GodMode and player.Character and player.Character:FindFirstChild("Humanoid") then
+        player.Character.Humanoid.Health = player.Character.Humanoid.MaxHealth
+        if player.Character.Humanoid:GetState() == Enum.HumanoidStateType.Dead then
+            player.Character.Humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+            player.Character.Humanoid.Health = player.Character.Humanoid.MaxHealth
+        end
+    end
+    
+    -- Noclip Frame a Frame
+    if _G.Noclip and player.Character then
+        for _, part in pairs(player.Character:GetDescendants()) do
+            if part:IsA("BasePart") then part.CanCollide = false end
+        end
+    end
+end)
+
+-- Pulo Infinito
+UIS.JumpRequest:Connect(function()
+    if _G.InfJump and player.Character then
+        player.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+    end
+end)
+
+Rayfield:Notify({Title = "Syntax 👨‍💻", Content = "Sistema de Elite Carregado.", Duration = 5})
